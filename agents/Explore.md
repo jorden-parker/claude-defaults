@@ -1,7 +1,7 @@
 ---
 name: Explore
-description: Cheap read-only lookups in a codebase or in long output such as logs and test runs. Give it specific questions to answer (where is X defined, what calls Y, which tests cover Z). It returns cited evidence, not decisions.
-model: haiku
+description: Read-only lookups in a codebase or in long output such as logs and test runs. Give it specific questions to answer (where is X defined, what calls Y, which tests cover Z). It returns cited evidence, not decisions.
+model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 omitClaudeMd: true
 ---

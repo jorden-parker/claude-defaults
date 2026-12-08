@@ -28,16 +28,39 @@ describe("install", () => {
   test("layers settings over yours and keeps every other key", () => {
     writeSettings({ theme: "dark", permissions: { allow: ["Read"] } });
     install(options());
-    expect(readSettings()).toEqual({ theme: "dark", permissions: { allow: ["Read"] }, attribution: false, model: "opus", effortLevel: "low" });
+    expect(readSettings()).toEqual({ theme: "dark", permissions: { allow: ["Read"] }, attribution: false, model: "sonnet" });
   });
 
   test("leaves defaults you already set", () => {
-    writeSettings({ model: "sonnet" });
+    writeSettings({ model: "opus", effortLevel: "high" });
     install(options());
-    expect(readSettings().model).toBe("sonnet");
-    expect(readSettings().effortLevel).toBe("low");
+    expect(readSettings().model).toBe("opus");
+    expect(readSettings().effortLevel).toBe("high");
     expect(lines.join("\n")).toContain("model is already");
   });
+
+  test.each([["low", undefined], ["high", "high"]])(
+    "upgrades a previous install with effort %s",
+    (effortLevel, expectedEffort) => {
+      writeSettings({ model: "opus", effortLevel });
+      const stateDir = join(home, ".claude-defaults");
+      mkdirSync(stateDir, { recursive: true });
+      writeFileSync(join(stateDir, "state.json"), JSON.stringify({
+        version: 1,
+        previousSettings: {},
+        defaultsSet: { model: "opus", effortLevel: "low" },
+        createdClaudeMd: true,
+        createdAgents: [],
+      }));
+
+      install(options());
+
+      expect(readSettings().model).toBe("sonnet");
+      expect(readSettings().effortLevel).toBe(expectedEffort);
+      uninstall(options());
+      expect(readSettings().effortLevel).toBe(expectedEffort);
+    },
+  );
 
   test("on reinstall keeps a default you changed after the first install", () => {
     install(options());
@@ -59,7 +82,7 @@ describe("install", () => {
 
   test("writes the Explore agent but never replaces one you wrote", () => {
     install(options());
-    expect(readFileSync(join(home, ".claude", "agents", "Explore.md"), "utf8")).toContain("model: haiku");
+    expect(readFileSync(join(home, ".claude", "agents", "Explore.md"), "utf8")).toContain("model: sonnet");
 
     home = mkdtempSync(join(tmpdir(), "claude-defaults-"));
     mkdirSync(join(home, ".claude", "agents"), { recursive: true });

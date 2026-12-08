@@ -20,13 +20,13 @@ To remove everything it added and put back what you had: `bunx github:jorden-par
 | File here | Goes to | How |
 | --- | --- | --- |
 | `settings.json` | `~/.claude/settings.json` | Always set. Your earlier value of each key is kept and restored on uninstall. |
-| `defaults.json` | `~/.claude/settings.json` | Set only if you haven't set the key yourself. A value you change later is never touched. |
+| `defaults.json` | `~/.claude/settings.json` | Set only if you haven't set the key yourself. Reinstall updates or removes defaults that still match the values this tool installed. |
 | `rules.md` | `~/.claude/CLAUDE.md` | Added inside a marked block after your own text; reinstall replaces only the block. |
 | `agents/*.md` | `~/.claude/agents/` | Written unless you already have an agent with that file name. |
 
 Every other setting is left as it was, and `settings.json` is backed up before each install. State for uninstall lives in `~/.claude-defaults/`.
 
-Currently that is: commit and PR attribution off, Opus at low effort for the main session, personal coding conventions, and the built-in Explore agent replaced by the same agent on Haiku, as the [subagent docs](https://code.claude.com/docs/en/sub-agents#built-in-subagents) suggest.
+The current defaults turn off commit and PR attribution, select Sonnet for the main session and the read-only Explore agent, and add personal coding conventions. Claude Code determines effort from its usual settings.
 
 Settings in your project's `.claude/settings.json` and your organization's managed settings still take precedence, as usual.
 

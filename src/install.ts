@@ -66,6 +66,12 @@ export function install(options: Options): void {
     options.log(`- ${where.settings}: set ${key} to ${JSON.stringify(value)}`);
   }
 
+  const configuredKeys = new Set([...applied, ...defaults].map(([key]) => key));
+  const retiredDefaults = Object.entries(priorState?.defaultsSet ?? {}).filter(([key, value]) =>
+    !configuredKeys.has(key) && getKey(settings, key).value === value,
+  );
+  for (const [key] of retiredDefaults) options.log(`- ${where.settings}: remove retired default ${key}`);
+
   options.log(`- ${where.claudeMd}: add or update the claude-defaults block`);
 
   const createdAgents: string[] = [];
@@ -86,6 +92,7 @@ export function install(options: Options): void {
   mkdirSync(where.claudeDir, { recursive: true });
   const backup = backupFile(where.settings, options.now);
   if (backup) options.log(`Backed up settings to ${backup}`);
+  for (const [key] of retiredDefaults) restoreKey(settings, key, { present: false });
   for (const [key, value] of applied) setKey(settings, key, value);
   for (const [key, value] of Object.entries(defaultsSet)) setKey(settings, key, value);
   writeJson(where.settings, settings);
