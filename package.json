@@ -1,0 +1,11 @@
+{
+  "name": "claude-defaults",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "claude-defaults": "src/cli.ts" },
+  "files": ["src", "agents", "settings.json", "defaults.json", "rules.md"],
+  "scripts": {
+    "test": "bun test"
+  }
+}
